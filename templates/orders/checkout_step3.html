@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформление заказа - Шаг 3{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Шаг 3 из 4: Способ оплаты</h2>
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+
+            <!-- Отображаем поля формы с правильными классами -->
+            <div class="mb-3">
+                {% for radio in form.payment_method %}
+                    <div class="form-check">
+                        {{ radio.tag }}
+                        <label class="form-check-label" for="{{ radio.id_for_label }}">
+                            {{ radio.choice_label }}
+                        </label>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Далее →</button>
+                <a href="{% url 'orders:checkout_step2' %}" class="btn btn-secondary">Назад</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h4>Ваш заказ</h4>
+                <p>Сумма товаров: {{ total_price }} ₽</p>
+                <p>Доставка: {{ delivery_price }} ₽</p>
+                <hr>
+                <p><strong>Итого: {{ total_price|add:delivery_price }} ₽</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

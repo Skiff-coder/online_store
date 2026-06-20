@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформление заказа - Шаг 1{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Шаг 1 из 4: Данные для доставки</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Далее →</button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <h4>Ваш заказ</h4>
+        {% for item in cart.items.all %}
+            <p>{{ item.product.name }} x{{ item.quantity }} = {{ item.get_total_price }} ₽</p>
+        {% endfor %}
+        <hr>
+        <p><strong>Итого: {{ cart.get_total_price }} ₽</strong></p>
+    </div>
+</div>
+{% endblock %}

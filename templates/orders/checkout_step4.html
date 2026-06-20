@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформление заказа - Шаг 4{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Шаг 4 из 4: Подтверждение заказа</h2>
+        
+        <h4>Данные доставки</h4>
+        <p><strong>Город:</strong> {{ order_data.city }}</p>
+        <p><strong>Адрес:</strong> {{ order_data.address }}</p>
+        <p><strong>Способ доставки:</strong> {{ order_data.delivery_method }}</p>
+        <p><strong>Способ оплаты:</strong> {{ order_data.payment_method }}</p>
+        {% if order_data.comment %}
+            <p><strong>Комментарий:</strong> {{ order_data.comment }}</p>
+        {% endif %}
+        
+        <hr>
+        
+        <h4>Товары в заказе</h4>
+        {% for item in cart.items.all %}
+            <p>{{ item.product.name }} x{{ item.quantity }} = {{ item.get_total_price }} ₽</p>
+        {% endfor %}
+        
+        <hr>
+        
+        <p><strong>Сумма товаров: {{ total_price }} ₽</strong></p>
+        <p><strong>Доставка: {{ delivery_price }} ₽</strong></p>
+        <h4>Итого: {{ total_price|add:delivery_price }} ₽</h4>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg">Оплатить</button>
+            <a href="{% url 'orders:checkout_step3' %}" class="btn btn-secondary btn-lg">Назад</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

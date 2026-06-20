@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата заказа{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h2>Оплата заказа #{{ order.id }}</h2>
+        <p><strong>Сумма к оплате: {{ total_price }} ₽</strong></p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="card_number" class="form-label">
+                    {% if order.payment_method == 'card' %}
+                        Номер карты
+                    {% else %}
+                        Номер счёта
+                    {% endif %}
+                </label>
+                <input type="text" name="card_number" id="card_number" 
+                       class="form-control" placeholder="Введите номер (до 8 цифр)" 
+                       maxlength="8" required>
+                <div class="form-text">Номер должен быть чётным и не длиннее 8 цифр</div>
+            </div>
+            
+            {% if order.payment_method == 'account' %}
+                <button type="button" class="btn btn-secondary mb-3" onclick="generateAccount()">
+                    Сгенерировать случайный счёт
+                </button>
+            {% endif %}
+            
+            <button type="submit" class="btn btn-success btn-lg">Оплатить</button>
+            <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-secondary">Назад</a>
+        </form>
+    </div>
+</div>
+
+<script>
+function generateAccount() {
+    let number = '';
+    for (let i = 0; i < 8; i++) {
+        number += Math.floor(Math.random() * 10);
+    }
+    document.getElementById('card_number').value = number;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Заказ #{{ order.id }}</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <p><strong>Статус:</strong>
+                <span class="badge
+                    {% if order.status == 'paid' %}bg-success
+                    {% elif order.status == 'failed' %}bg-danger
+                    {% elif order.status == 'pending' %}bg-warning
+                    {% else %}bg-secondary{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </p>
+            <p><strong>Дата:</strong> {{ order.created_at }}</p>
+            <p><strong>Способ доставки:</strong> {{ order.delivery_method }}</p>
+            <p><strong>Способ оплаты:</strong> {{ order.payment_method }}</p>
+            <p><strong>Город:</strong> {{ order.city }}</p>
+            <p><strong>Адрес:</strong> {{ order.address }}</p>
+            {% if order.comment %}
+                <p><strong>Комментарий:</strong> {{ order.comment }}</p>
+            {% endif %}
+            {% if order.error_text %}
+                <p class="text-danger"><strong>Ошибка:</strong> {{ order.error_text }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <h4>Товары в заказе</h4>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Количество</th>
+                <th>Цена</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.price }} ₽</td>
+                <td>{{ item.get_total_price }} ₽</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center">Нет товаров в заказе</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="3" class="text-end">Итого:</th>
+                <th>{{ order.total_price }} ₽</th>
+            </tr>
+            {% if order.delivery_price %}
+            <tr>
+                <th colspan="3" class="text-end">Доставка:</th>
+                <th>{{ order.delivery_price }} ₽</th>
+            </tr>
+            <tr>
+                <th colspan="3" class="text-end">Всего:</th>
+                <th>{{ order.total_price|add:order.delivery_price }} ₽</th>
+            </tr>
+            {% endif %}
+        </tfoot>
+    </table>
+
+    <div class="mt-4">
+        <a href="{% url 'pages:home' %}" class="btn btn-secondary">На главную</a>
+        {% if order.status == 'failed' %}
+            <a href="{% url 'orders:payment' %}" class="btn btn-success">Попробовать оплатить снова</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
